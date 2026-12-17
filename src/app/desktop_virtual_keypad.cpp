@@ -5,6 +5,7 @@
  */
 
 #include "desktop_virtual_keypad.h"
+#include "spectrum.h"
 
 #if USE_DESKTOP
 
@@ -445,7 +446,11 @@ void DesktopVirtualKeypad::handle_key(uint8_t key_index) {
                  alt_active_,
                  output_name,
                  output);
+        if (on_key && ctrl_active_) on_key(zx::Symbol, true);
+        if (on_key && alt_active_) on_key(zx::Alt, true);
         emit_key(output);
+        if (on_key && alt_active_) on_key(zx::Alt, false);
+        if (on_key && ctrl_active_) on_key(zx::Symbol, false);
     };
 
     switch (key.kind) {
@@ -501,7 +506,7 @@ void DesktopVirtualKeypad::handle_key(uint8_t key_index) {
     }
 
     if (output != 0) {
-        if (ctrl_active_ && ((output >= 'a' && output <= 'z') || (output >= 'A' && output <= 'Z'))) {
+        if (!on_key && ctrl_active_ && ((output >= 'a' && output <= 'z') || (output >= 'A' && output <= 'Z'))) {
             output = (output | 0x20U) - 'a' + 1U;
         }
         emit_recognized(output);

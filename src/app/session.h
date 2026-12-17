@@ -14,9 +14,29 @@ public:
     bool start(const char* media);
     void key(int physical, int logical, bool down);
     bool tick();
+    bool printedSymbols() const {
+        return settings_.printedSymbols;
+    }
+
 private:
-    enum class Page { Game, Menu, Files, Recent, Tape, Display, Controls, Machine, Audio, Diagnostics, Reset, Message };
-    struct Item { std::string label; std::function<void()> action; };
+    enum class Page {
+        Game,
+        Menu,
+        Files,
+        Recent,
+        Tape,
+        Display,
+        Controls,
+        Machine,
+        Audio,
+        Diagnostics,
+        Reset,
+        Message
+    };
+    struct Item {
+        std::string label;
+        std::function<void()> action;
+    };
     void show(Page page);
     void back();
     void rebuild();
@@ -35,15 +55,16 @@ private:
     zx::Settings settings_;
     zx::Keyboard keyboard_;
     zx::Viewport viewport_;
-    std::array<uint32_t, 320*170> framebuffer_{};
+    std::set<int> pressedSinceFrame_, releaseAfterFrame_;
+    std::array<uint32_t, 320 * 170> framebuffer_{};
     lv_obj_t* canvas_ = nullptr;
     lv_obj_t* panel_ = nullptr;
     Page page_ = Page::Game;
-    std::vector<std::pair<Page,int>> history_;
+    std::vector<std::pair<Page, int>> history_;
     std::vector<Item> items_;
     std::string title_, footer_, message_, diagnostic_;
     int selected_ = 0;
     bool started_ = false, running_ = true, shortcut_ = false;
     std::optional<std::chrono::steady_clock::time_point> escape_;
 };
-}
+} // namespace app

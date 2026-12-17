@@ -1,18 +1,14 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-WORKFLOW_PRESET="${WORKFLOW_PRESET:-cp0-cross-package}"
 REMOTE_USER="${REMOTE_USER:-}"
 REMOTE_HOST="${REMOTE_HOST:-}"
 REMOTE_DIR="${REMOTE_DIR:-/home/${REMOTE_USER}}"
-PACKAGE_GLOB="${PACKAGE_GLOB:-dist/Fuse ZX Spectrum_*_arm64.deb}"
+PACKAGE_GLOB="${PACKAGE_GLOB:-dist/fuse-emulator-cardputer_*_arm64.deb}"
 
 log() {
   printf '\n==> %s\n' "$*"
 }
-
-log "Workflow: cmake --workflow --preset ${WORKFLOW_PRESET}"
-cmake --workflow --preset "${WORKFLOW_PRESET}"
 
 shopt -s nullglob
 packages=( ${PACKAGE_GLOB} )

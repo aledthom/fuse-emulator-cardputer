@@ -1,5 +1,9 @@
 name: Build and test
-on: [push, pull_request, workflow_dispatch]
+on:
+  push:
+    paths-ignore: [PUBLISH.md]
+  pull_request:
+  workflow_dispatch:
 permissions:
   contents: read
 concurrency:

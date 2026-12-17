@@ -4,16 +4,17 @@
 #ifdef __cplusplus
 extern "C" {
 #endif
-int core_start(int argc, char **argv);
+int core_start(int argc, char** argv);
 void core_frame(void);
 void core_pause(int paused);
 void core_stop(void);
 void core_key(int key, int down);
-void core_joystick(int mode, int button, int down);
-int core_load(const char *path);
-int core_save(const char *path);
-int core_machine(const char *id);
-const char *core_machine_name(void);
+void core_set_joystick(int mode);
+void core_joystick(int button, int down);
+int core_load(const char* path);
+int core_save(const char* path);
+int core_machine(const char* id);
+const char* core_machine_name(void);
 int core_reset(void);
 int core_tape_toggle(void);
 int core_tape_rewind(void);

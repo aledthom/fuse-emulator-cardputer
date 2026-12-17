@@ -15,7 +15,7 @@ constexpr int joyBase = 512;
 struct Settings {
     Mode mode = Mode::Pixel;
     int pixelPan = 11, zoomPan = 35, step = 4, joystick = 0;
-    bool audio = true, tabShortcuts = false;
+    bool audio = true, tabShortcuts = false, printedSymbols = true;
     std::vector<std::string> recent;
     int pan() const;
     int limit() const;
@@ -37,13 +37,15 @@ struct Viewport {
 class Keyboard {
 public:
     using Sink = void (*)(int, bool);
-    explicit Keyboard(Sink sink) : sink_(sink) {}
+    explicit Keyboard(Sink sink) : sink_(sink) {
+    }
     void event(int physical, int logical, bool down, int joystick);
     void release();
+
 private:
     void sync();
     Sink sink_;
     std::map<int, std::vector<int>> held_;
     std::set<int> active_;
 };
-}
+} // namespace zx

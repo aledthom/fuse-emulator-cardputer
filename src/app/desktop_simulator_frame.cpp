@@ -55,7 +55,8 @@ int virtual_key(uint32_t key) {
     switch (key) {
         case LV_KEY_ESC: return zx::Escape;
         case LV_KEY_ENTER: return zx::Enter;
-        case LV_KEY_BACKSPACE: return zx::Erase;
+        case LV_KEY_DEL: case LV_KEY_BACKSPACE: return zx::Erase;
+        case LV_KEY_PREV: case LV_KEY_NEXT: return zx::Tab;
         case LV_KEY_LEFT: return zx::Left;
         case LV_KEY_RIGHT: return zx::Right;
         case LV_KEY_UP: return zx::Up;

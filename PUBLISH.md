@@ -17,7 +17,7 @@
 
 The source owner and expected uploader is **aledthom**, with a GitHub noreply email. [Source repository](https://github.com/aledthom/fuse-emulator-cardputer)
 
-**Fuse ZX Spectrum** is listed under **Emulators**. The proposed share code is **FZ48**. The listing copy and permission flags are in app-builder.json. The 256 × 256 icon is in assets/images/fuse-emulator-cardputer.png. The four clean 320 × 170 desktop simulator captures are store/screenshots/spectrum.png, menu.png, display.png and controls.png.
+**Fuse ZX Spectrum** is listed under **Emulators**. The requested share code is **FUSE**. The worldwide registry contained 399 assigned codes on 2026-12-17 and had no entry for FUSE. Verify availability at submission. The listing copy and permission flags are in app-builder.json. The 256 × 256 icon is in assets/images/fuse-emulator-cardputer.png. The four clean 320 × 170 desktop simulator captures are store/screenshots/spectrum.png, menu.png, display.png and controls.png.
 
 ## Acceptance and submission
 

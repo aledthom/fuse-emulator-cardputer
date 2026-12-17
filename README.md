@@ -22,7 +22,7 @@ Short **Esc** opens the menu during play and goes back one level in menus. Hold 
 | --- | --- |
 | Letters, digits, Enter, Space | Spectrum keyboard |
 | Shift / Ctrl | CAPS SHIFT / SYMBOL SHIFT |
-| Cardputer SYM combinations | Translate the delivered symbol using the device keymap |
+| Cardputer SYM combinations | Translate printed SYM legends or use the installed device keymap |
 | Backspace / arrows | Delete / Spectrum cursor chords |
 | Arrows / Space in joystick mode | Direction / fire, for Kempston or Sinclair 1 |
 | Alt + D | Cycle display mode |
@@ -30,7 +30,7 @@ Short **Esc** opens the menu during play and goes back one level in menus. Hold 
 | Alt + T / C / B | Top, centre or bottom |
 | Print Screen, or F12 on desktop | Save the LCD to Pictures/Screenshots |
 
-**Keyboard & joystick** switches joystick type or changes the shortcut modifier from Alt to Tab. The diagnostics page displays physical event codes, symbols and releases. Extended-mode punctuation uses its Spectrum keyboard legend and depends on the Spectrum software’s input mode.
+**Keyboard & joystick** selects printed keycap legends or the installed device symbol map, switches joystick type or changes the shortcut modifier from Alt to Tab. The diagnostics page displays physical event codes, symbols and releases. Extended-mode punctuation uses its Spectrum keyboard legend and depends on the Spectrum software’s input mode.
 
 Pixel accurate shows the central 170 lines at 1:1, with an initial offset of 11. Squished fits all 192 lines within 170. Zoomed uses the full width at 1.25× and initially centres the 170-line window at offset 35. Mode changes keep the machine running. **Save state** replaces one SZX slot atomically. User preferences, recent paths and the snapshot live under `$XDG_CONFIG_HOME/fuse-cardputer`, normally `~/.config/fuse-cardputer`.
 
