@@ -44,7 +44,9 @@ jobs:
           deb=$(find dist -name '*.deb')
           python3 .agents/skills/cardputer-app-publish/scripts/prepublish_check.py --deb "$deb" --app-dir .
           dpkg-deb -f "$deb" Package Version Architecture Depends Maintainer
-          dpkg-deb -c "$deb"
+          dpkg-deb -c "$deb" > /tmp/package-contents
+          cat /tmp/package-contents
+          grep -Eq '^drwxr-xr-x.* \./$' /tmp/package-contents
           apt-get install -y --no-install-recommends "./$deb"
           readelf -h /usr/bin/fuse-cardputer | grep AArch64
           ldd /usr/bin/fuse-cardputer > /tmp/linked-libraries
