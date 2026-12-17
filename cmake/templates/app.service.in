@@ -1,0 +1,12 @@
+[Unit]
+Description=@APP_DISPLAY_NAME@
+After=multi-user.target
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/fuse-cardputer
+Restart=on-failure
+RestartSec=2
+
+[Install]
+WantedBy=multi-user.target

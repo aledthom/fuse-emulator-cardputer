@@ -1,0 +1,53 @@
+name: Build and test
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  desktop:
+    runs-on: ubuntu-24.04
+    container: debian:trixie
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install desktop build dependencies
+        run: |
+          sh packaging/ci-deps.sh
+          apt-get install -y --no-install-recommends libsdl2-dev opense-basic
+      - run: cmake --preset linux-x86-64
+      - run: cmake --build --preset linux-x86-64-dbg --parallel 3
+      - run: ctest --test-dir build/linux-x86-64 -C Debug --output-on-failure
+  appbuilder:
+    runs-on: ubuntu-24.04-arm
+    container: debian:trixie
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install target dependencies
+        run: sh packaging/ci-deps.sh
+      - name: Check out official AppBuilder packager
+        uses: actions/checkout@v4
+        with:
+          repository: CardputerZero/AppBuilder
+          ref: fe26c8870df71108e4c239cfa6fb0fae77bcca98
+          path: .appbuilder
+          persist-credentials: false
+      - name: Build with AppBuilder packaging hooks
+        run: bash .appbuilder/scripts/pack-deb.sh . --output-dir dist
+      - name: Validate package and runtime dependencies
+        run: |
+          set -eu
+          deb=$(find dist -name '*.deb')
+          python3 .agents/skills/cardputer-app-publish/scripts/prepublish_check.py --deb "$deb" --app-dir .
+          dpkg-deb -f "$deb" Package Version Architecture Depends Maintainer
+          dpkg-deb -c "$deb"
+          apt-get install -y --no-install-recommends "./$deb"
+          readelf -h /usr/bin/fuse-cardputer | grep AArch64
+          ldd /usr/bin/fuse-cardputer > /tmp/linked-libraries
+          cat /tmp/linked-libraries
+          if grep -E 'not found|libSDL' /tmp/linked-libraries; then exit 1; fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fuse-cardputer-arm64
+          path: dist/*.deb
+          if-no-files-found: error

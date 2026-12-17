@@ -1,0 +1,37 @@
+{
+  "app_name": "Fuse ZX Spectrum",
+  "package_name": "fuse-emulator-cardputer",
+  "version": "0.1.0",
+  "description": "ZX Spectrum emulator with a native LVGL interface",
+  "store": {
+    "summary": "Play ZX Spectrum software with Fuse on Cardputer Zero.",
+    "description": "Emulate the 48K and 128K Spectrum, load tapes and snapshots, and adjust the viewport for the Cardputer display. Includes keyboard matrix, joystick and ALSA audio support.",
+    "categories": [
+      "Emulators"
+    ],
+    "screenshots": [
+      "store/screenshots/spectrum.png",
+      "store/screenshots/menu.png",
+      "store/screenshots/display.png",
+      "store/screenshots/controls.png"
+    ],
+    "icon": "assets/images/fuse-emulator-cardputer.png",
+    "license": "GPL-2.0-or-later",
+    "source_repo": "https://github.com/aledthom/fuse-emulator-cardputer",
+    "author": {
+      "github": "aledthom",
+      "display_name": "aledthom"
+    },
+    "share_code": "FZ48",
+    "permissions": {
+      "camera": false,
+      "microphone": false,
+      "imu": false,
+      "network": false,
+      "additional_hardware": false,
+      "background_service": false,
+      "external_display": false
+    }
+  },
+  "bin_name": "fuse-cardputer"
+}
