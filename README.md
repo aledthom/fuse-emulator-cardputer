@@ -9,7 +9,7 @@ Fuse ZX Spectrum runs 48K, 128K, +2A and +3 Spectrum software on the Cardputer Z
 Download the `fuse-cardputer-arm64` artifact from a successful **Build and test** run and extract the Debian package. On the device, from the directory containing the package, run the following command.
 
 ```sh
-sudo apt install --no-install-recommends ./fuse-emulator-cardputer_0.1.2-1_arm64.deb
+sudo apt install --no-install-recommends ./fuse-emulator-cardputer_0.1.2-2_arm64.deb
 ```
 
 Launch **Fuse ZX Spectrum** from APPLaunch. APT resolves libspectrum, ALSA, Fuse shared data and ROMs from the configured repositories. The package requires `spectrum-roms` from Debian’s `non-free` component. Enable that component in the device’s Debian APT sources and refresh the package index if APT cannot find it.
@@ -46,7 +46,7 @@ The desktop build uses GCC or Clang with C++17 support, CMake 3.31+, Ninja, GNU 
 cmake --preset linux-x86-64
 cmake --build --preset linux-x86-64-dbg
 ctest --test-dir build/linux-x86-64 -C Debug --output-on-failure
-build/linux-x86-64/Debug/fuse-cardputer build/linux-x86-64/spectrum-test-card.sna
+build/linux-x86-64/Debug/fuse-emulator-cardputer build/linux-x86-64/spectrum-test-card.sna
 ```
 
 The test-card generator produces an original machine-code program with empty screen RAM. It executes LDIR to paint the test patterns, then reads the Spectrum keyboard port. The simulator test checks the resulting pixels, FLASH, matrix releases on entering menus and losing focus, snapshot restoration, model selection, menu arrow shortcuts and missing-ROM handling, persisted viewport settings and long-Esc shutdown. To regenerate the two simulator menu screenshots in the listing, run `SDL_VIDEODRIVER=dummy build/linux-x86-64/Debug/simulator_test build/linux-x86-64/spectrum-test-card.sna store/screenshots`.

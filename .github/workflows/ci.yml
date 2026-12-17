@@ -51,8 +51,8 @@ jobs:
           for bank in 0 1 2 3; do
             test "$(stat -c %s /usr/share/spectrum-roms/plus3-$bank.rom)" -eq 16384
           done
-          readelf -h /usr/bin/fuse-cardputer | grep AArch64
-          ldd /usr/bin/fuse-cardputer > /tmp/linked-libraries
+          readelf -h /usr/bin/fuse-emulator-cardputer | grep AArch64
+          ldd /usr/bin/fuse-emulator-cardputer > /tmp/linked-libraries
           cat /tmp/linked-libraries
           if grep -E 'not found|libSDL' /tmp/linked-libraries; then exit 1; fi
       - uses: actions/upload-artifact@v4

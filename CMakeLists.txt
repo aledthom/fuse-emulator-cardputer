@@ -20,7 +20,7 @@ set(CMAKE_POLICY_VERSION_MINIMUM 3.5)
 set(USE_DESKTOP ON CACHE BOOL "Build the desktop emulator target with LVGL SDL support")
 set(APP_NAME "${PROJECT_NAME}" CACHE STRING "Application name used for installed asset lookup")
 set(APP_ASSETS_ROOT "" CACHE PATH "Optional runtime assets root. Expected subdirectories include fonts/")
-set(APP_CONFIG_FILE "" CACHE FILEPATH "Application config file; defaults to the repository file on desktop and /etc/fuse-cardputer.conf on device")
+set(APP_CONFIG_FILE "" CACHE FILEPATH "Application config file; defaults to the repository file on desktop and /etc/fuse-emulator-cardputer.conf on device")
 set(APP_KEY_INPUT_DEVICE "" CACHE STRING "Optional Linux evdev keyboard/keypad device path, e.g. /dev/input/event0")
 set(APP_FRAMEBUFFER_DEVICE "" CACHE STRING "Linux framebuffer device path used by embedded builds")
 set(APP_DRM_DEVICE "/dev/dri/card0" CACHE STRING "Linux DRM device path used when APP_USE_DRM=ON")
@@ -33,9 +33,9 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON CACHE BOOL "Export compile_commands.json" F
 
 if(NOT APP_CONFIG_FILE)
     if(USE_DESKTOP)
-        set(APP_CONFIG_FILE "${CMAKE_CURRENT_SOURCE_DIR}/config/fuse-cardputer.conf")
+        set(APP_CONFIG_FILE "${CMAKE_CURRENT_SOURCE_DIR}/config/fuse-emulator-cardputer.conf")
     else()
-        set(APP_CONFIG_FILE "/etc/fuse-cardputer.conf")
+        set(APP_CONFIG_FILE "/etc/fuse-emulator-cardputer.conf")
     endif()
 endif()
 
@@ -630,7 +630,6 @@ target_link_libraries(${PROJECT_NAME}
 
 include(cmake/fuse-core.cmake)
 target_link_libraries(${PROJECT_NAME}_core PUBLIC fuse_core)
-set_target_properties(${PROJECT_NAME} PROPERTIES OUTPUT_NAME fuse-cardputer)
 
 # Package deb
 include(cmake/cm0-package.cmake)

@@ -4,7 +4,7 @@ After=multi-user.target
 
 [Service]
 Type=simple
-ExecStart=/usr/bin/fuse-cardputer
+ExecStart=/usr/bin/fuse-emulator-cardputer
 Restart=on-failure
 RestartSec=2
 

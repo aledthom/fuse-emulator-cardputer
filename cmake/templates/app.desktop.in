@@ -2,7 +2,7 @@
 Type=Application
 Name=@APP_DISPLAY_NAME@
 Comment=@APP_PACKAGE_DESCRIPTION@
-Exec=/usr/bin/fuse-cardputer
+Exec=/usr/bin/fuse-emulator-cardputer
 Icon=share/images/fuse-emulator-cardputer.png
 Terminal=false
 Categories=Game;Emulator;

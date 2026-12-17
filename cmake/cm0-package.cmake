@@ -32,7 +32,7 @@ install(TARGETS ${PROJECT_NAME}
     RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
 )
 
-install(FILES "${CMAKE_CURRENT_SOURCE_DIR}/config/fuse-cardputer.conf"
+install(FILES "${CMAKE_CURRENT_SOURCE_DIR}/config/fuse-emulator-cardputer.conf"
     DESTINATION "/etc"
 )
 
@@ -76,7 +76,7 @@ set(CPACK_DEBIAN_PACKAGE_ARCHITECTURE "${APP_DEBIAN_ARCHITECTURE}")
 set(CPACK_DEBIAN_PACKAGE_MAINTAINER "${APP_MAINTAINER}")
 set(CPACK_DEBIAN_PACKAGE_SECTION "utils")
 set(CPACK_DEBIAN_PACKAGE_PRIORITY "optional")
-set(CPACK_DEBIAN_PACKAGE_DEPENDS "libc6, libstdc++6, libgcc-s1, libfreetype6, libpng16-16t64, libjpeg62-turbo, libfmt10, zlib1g, libglib2.0-0t64, libspectrum8, libasound2t64, fuse-emulator-common, opense-basic | spectrum-roms")
+set(CPACK_DEBIAN_PACKAGE_DEPENDS "libc6, libstdc++6, libgcc-s1, libfreetype6, libpng16-16t64, libjpeg62-turbo, libfmt10, zlib1g, libglib2.0-0t64, libspectrum8, libasound2t64, fuse-emulator-common, spectrum-roms")
 set(CPACK_DEBIAN_PACKAGE_SHLIBDEPS OFF)
 set(CPACK_DEBIAN_PACKAGE_CONTROL_STRICT_PERMISSION TRUE)
 

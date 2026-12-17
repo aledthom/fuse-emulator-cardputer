@@ -34,5 +34,5 @@
       "external_display": false
     }
   },
-  "bin_name": "fuse-cardputer"
+  "bin_name": "fuse-emulator-cardputer"
 }
