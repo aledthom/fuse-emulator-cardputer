@@ -7,9 +7,13 @@
 #include "session.h"
 #include <SDL.h>
 #include <cassert>
+#include <cstdlib>
 #include <filesystem>
 #include <fstream>
 #include <unistd.h>
+
+// Read Fuse's active-low Spectrum keyboard matrix.
+extern "C" uint8_t keyboard_read(uint8_t row);
 
 namespace fs = std::filesystem;
 int main(int argc, char** argv) {
@@ -24,6 +28,25 @@ int main(int argc, char** argv) {
     std::ofstream tape(media / "pulse.tap", std::ios::binary);
     tape.write(reinterpret_cast<const char*>(tapBlock), sizeof(tapBlock));
     tape.close();
+    const char* romDir = std::getenv("FUSE_ROM_DIR");
+    fs::path installed = romDir ? romDir : "/usr/share/spectrum-roms";
+    auto roms = temp / "roms";
+    fs::create_directory(roms);
+    for (auto name : {"48.rom", "128-0.rom", "128-1.rom", "opense.rom", "opense-stub.rom"})
+        if (fs::exists(installed / name))
+            fs::copy_file(installed / name, roms / name);
+
+    for (int i = 0; i < 4; ++i) {
+        auto name = "plus3-" + std::to_string(i) + ".rom";
+        if (fs::exists(installed / name))
+            fs::copy_file(installed / name, roms / name);
+        else {
+            // CI has OpenSE only. DI; HALT is a stand-alone Z80 test ROM.
+            std::ofstream bank(roms / name, std::ios::binary);
+            bank.put(char(0xf3)).put(char(0x76)).seekp(16383).put(0);
+        }
+    }
+    assert(setenv("FUSE_ROM_DIR", roms.c_str(), 1) == 0);
     std::ofstream(preferences) << "audio 0\n";
     logger::Logger::init();
     lv_init();
@@ -79,6 +102,17 @@ int main(int argc, char** argv) {
         }
         assert(inverted);
         capture("spectrum");
+        struct MatrixKey {
+            SDL_Keycode key;
+            uint8_t row, bit;
+        };
+        for (MatrixKey letter : {MatrixKey{SDLK_f, 0xfd, 8}, {SDLK_z, 0xfe, 2},
+                                 {SDLK_x, 0xfe, 4}, {SDLK_c, 0xfe, 8}}) {
+            event(letter.key, true);
+            assert(!(keyboard_read(letter.row) & letter.bit));
+            event(letter.key, false);
+            assert(keyboard_read(letter.row) & letter.bit);
+        }
         event(SDLK_a, true);
         frames(3);
         assert(core_pixels[0][0] == 15);
@@ -139,6 +173,54 @@ int main(int argc, char** argv) {
         tap(SDLK_RETURN);
         frames(5);
         assert(std::string(core_machine_name()) == "48K");
+        auto machineMenu = [&] {
+            tap(SDLK_ESCAPE);
+            for (int i = 0; i < 9; ++i)
+                tap(SDLK_x);
+            tap(SDLK_f);  // Audio -> Machine.
+            tap(SDLK_c);
+        };
+        auto bank = roms / "plus3-2.rom";
+        fs::rename(bank, roms / "saved.rom");
+        machineMenu();
+        tap(SDLK_x);
+        tap(SDLK_x);
+        tap(SDLK_c);  // Try +2A without bank 2.
+        assert(std::string(core_message).find("plus3-2.rom") != std::string::npos);
+        tap(SDLK_z);
+        std::ofstream(bank).put(0);
+        tap(SDLK_x);
+        *core_message = 0;
+        tap(SDLK_c);  // Try +3 with a short bank.
+        assert(std::string(core_message).find("16 KiB") != std::string::npos);
+        tap(SDLK_z);
+        tap(SDLK_z);
+        tap(SDLK_z);
+        frames(3);
+        assert(std::string(core_machine_name()) == "48K");
+        for (int i = 0; i < 8; ++i)
+            assert((core_pixels[48][i * 32 + 1] & 7) == 7 - i);
+
+        fs::rename(roms / "saved.rom", bank);
+        machineMenu();
+        move(2);
+        tap(SDLK_c);
+        frames(5);
+        assert(std::string(core_machine_name()) == "+2A");
+        auto snapshot = temp / "plus2a.szx";
+        assert(core_save(snapshot.c_str()) == 0);
+        machineMenu();
+        move(3);
+        tap(SDLK_c);
+        frames(5);
+        assert(std::string(core_machine_name()) == "+3");
+        fs::rename(bank, roms / "saved.rom");
+        assert(core_load(snapshot.c_str()) != 0);
+        assert(std::string(core_machine_name()) == "+3");
+        fs::rename(roms / "saved.rom", bank);
+        assert(core_load(snapshot.c_str()) == 0);
+        assert(std::string(core_machine_name()) == "+2A");
+        assert(core_load((media / "card.sna").c_str()) == 0);
         // Select a TAP in the browser, then exercise the upstream tape transport.
         tap(SDLK_ESCAPE);
         move(1);

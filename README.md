@@ -1,6 +1,6 @@
 # Fuse ZX Spectrum
 
-Fuse ZX Spectrum runs 48K and 128K Spectrum software on the Cardputer Zero’s 320 × 170 LCD. The same LVGL frontend runs inside the official template’s SDL desktop simulator.
+Fuse ZX Spectrum runs 48K, 128K, +2A and +3 Spectrum software on the Cardputer Zero’s 320 × 170 LCD. The same LVGL frontend runs inside the official template’s SDL desktop simulator.
 
 ![Spectrum colour test running on the emulated Z80](store/screenshots/spectrum.png)
 
@@ -9,14 +9,16 @@ Fuse ZX Spectrum runs 48K and 128K Spectrum software on the Cardputer Zero’s 3
 Download the `fuse-cardputer-arm64` artifact from a successful **Build and test** run and extract the Debian package. On the device, from the directory containing the package, run the following command.
 
 ```sh
-sudo apt install --no-install-recommends ./fuse-emulator-cardputer_0.1.0-1_arm64.deb
+sudo apt install --no-install-recommends ./fuse-emulator-cardputer_0.1.1-1_arm64.deb
 ```
 
-Launch **Fuse ZX Spectrum** from APPLaunch. APT resolves libspectrum, ALSA, Fuse shared data and ROMs from the configured repositories. OpenSE BASIC provides a free replacement ROM. Installing Debian’s optional `spectrum-roms` package enables the original 128K editor and improves compatibility with software that calls Sinclair ROM routines. Disk formats that switch machines or require a peripheral ROM need the corresponding ROMs.
+Launch **Fuse ZX Spectrum** from APPLaunch. APT resolves libspectrum, ALSA, Fuse shared data and ROMs from the configured repositories. OpenSE BASIC provides a free replacement ROM. Installing Debian’s optional `spectrum-roms` package enables the original 128K editor and improves compatibility with software that calls Sinclair ROM routines. Choose **Machine → ZX Spectrum +2A** or **ZX Spectrum +3** to restart in that model. Both use the same four 16 KiB banks. Install `spectrum-roms` from Debian’s non-free component, or supply your own `plus3-0.rom`, `plus3-1.rom`, `plus3-2.rom` and `plus3-3.rom` in `/usr/share/spectrum-roms/` or a directory selected by `FUSE_ROM_DIR`. [Debian ROM package contents](https://packages.debian.org/trixie/all/spectrum-roms/filelist)
+
+Disk formats that switch machines or require a peripheral ROM need the corresponding ROMs.
 
 ## Play
 
-Short **Esc** opens the menu during play and goes back one level in menus. Hold **Esc** for 0.8 seconds to return to the launcher. Use the arrow keys and Enter to navigate. **Load file** browses directories, including mounted media reachable through the parent directory. Tapes, snapshots and supported disk images use Fuse’s file loader. **Recent files** retains the last eight paths.
+Short **Esc** opens the menu during play and goes back one level in menus. Hold **Esc** for 0.8 seconds to return to the launcher. In menus, use **F** for up, **X** for down, **Z** for back and **C** to select, all without Fn. Arrow keys and Enter also work. During emulation these letters type normally and Fn gives you the arrows. **Load file** browses directories, including mounted media reachable through the parent directory. Tapes, snapshots and supported disk images use Fuse’s file loader. **Recent files** retains the last eight paths.
 
 | Control | Function |
 | --- | --- |
@@ -45,7 +47,7 @@ ctest --test-dir build/linux-x86-64 -C Debug --output-on-failure
 build/linux-x86-64/Debug/fuse-cardputer build/linux-x86-64/spectrum-test-card.sna
 ```
 
-The test-card generator produces an original machine-code program with empty screen RAM. It executes LDIR to paint the test patterns, then reads the Spectrum keyboard port. The simulator test checks the resulting pixels, FLASH, matrix releases on entering menus and losing focus, snapshot restoration, both machine models, persisted viewport settings and long-Esc shutdown. To regenerate the four listing screenshots, run `SDL_VIDEODRIVER=dummy build/linux-x86-64/Debug/simulator_test build/linux-x86-64/spectrum-test-card.sna store/screenshots`.
+The test-card generator produces an original machine-code program with empty screen RAM. It executes LDIR to paint the test patterns, then reads the Spectrum keyboard port. The simulator test checks the resulting pixels, FLASH, matrix releases on entering menus and losing focus, snapshot restoration, model selection, menu arrow shortcuts and missing-ROM handling, persisted viewport settings and long-Esc shutdown. To regenerate the four listing screenshots, run `SDL_VIDEODRIVER=dummy build/linux-x86-64/Debug/simulator_test build/linux-x86-64/spectrum-test-card.sna store/screenshots`.
 
 ## Core and CI
 

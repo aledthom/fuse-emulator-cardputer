@@ -46,7 +46,27 @@ int core_load(const char* path) {
 int core_save(const char* path) {
     return snapshot_write(path);
 }
+int core_check_roms(const char* id) {
+    if (!id || (strcmp(id, "plus2a") && strcmp(id, "plus3")))
+        return 0;
+    const char* banks[] = {settings_current.rom_plus3_0, settings_current.rom_plus3_1,
+                           settings_current.rom_plus3_2, settings_current.rom_plus3_3};
+    for (int i = 0; i < 4; ++i) {
+        FILE* file = fopen(banks[i], "rb");
+        int valid = file && !fseek(file, 0, SEEK_END) && ftell(file) == 16384;
+        if (file)
+            fclose(file);
+        if (!valid) {
+            snprintf(core_message, sizeof(core_message),
+                     "Need plus3-%d.rom (16 KiB). Install spectrum-roms or supply all four +3 ROM banks.", i);
+            return 1;
+        }
+    }
+    return 0;
+}
 int core_machine(const char* id) {
+    if (core_check_roms(id))
+        return 1;
     libspectrum_machine previous = machine_current->machine;
     if (!machine_select_id(id))
         return 0;
@@ -54,13 +74,16 @@ int core_machine(const char* id) {
     return 1;
 }
 const char* core_machine_name(void) {
-    return machine_current->machine == LIBSPECTRUM_MACHINE_48 ? "48K"
-           : machine_current->machine == LIBSPECTRUM_MACHINE_128
-               ? "128K"
-               : libspectrum_machine_name(machine_current->machine);
+    switch (machine_current->machine) {
+    case LIBSPECTRUM_MACHINE_48: return "48K";
+    case LIBSPECTRUM_MACHINE_128: return "128K";
+    case LIBSPECTRUM_MACHINE_PLUS2A: return "+2A";
+    case LIBSPECTRUM_MACHINE_PLUS3: return "+3";
+    default: return libspectrum_machine_name(machine_current->machine);
+    }
 }
 int core_reset(void) {
-    return machine_reset(1);
+    return core_check_roms(machine_current->id) || machine_reset(1);
 }
 int core_tape_toggle(void) {
     return tape_present() ? tape_toggle_play(0) : 1;

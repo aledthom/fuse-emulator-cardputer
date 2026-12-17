@@ -105,20 +105,27 @@ bool Session::start(const char* media) {
     fs::path roms = romEnv ? romEnv : "/usr/share/spectrum-roms";
     std::vector<std::string> args{
         "fuse-cardputer", "--machine", "48", settings_.audio ? "--sound" : "--no-sound"};
-    auto rom = [&](std::string opt, std::string original, const char* fallback) {
+    auto rom = [&](std::string opt, std::string original, const char* fallback = nullptr) {
         auto path = roms / original;
-        if (!fs::exists(path))
+        if (fallback && !fs::exists(path)) {
             path = roms / fallback;
+            if (romEnv && !fs::exists(path)) {
+                fs::path system = "/usr/share/spectrum-roms";
+                path = fs::exists(system / original) ? system / original : system / fallback;
+            }
+        }
         args.push_back("--rom-" + opt);
         args.push_back(path.string());
     };
     rom("48", "48.rom", "opense.rom");
     rom("128-0", "128-0.rom", "opense-stub.rom");
     rom("128-1", "128-1.rom", "opense.rom");
-    for (int i = 0; i < 4; ++i)
-        rom("plus3-" + std::to_string(i),
-            "plus3-" + std::to_string(i) + ".rom",
-            i % 2 ? "opense.rom" : "opense-stub.rom");
+    for (int i = 0; i < 4; ++i) {
+        auto bank = std::to_string(i);
+        auto filename = "plus3-" + bank + ".rom";
+        rom("plus2a-" + bank, filename);
+        rom("plus3-" + bank, filename);
+    }
     std::vector<char*> argv;
     for (auto& arg : args)
         argv.push_back(arg.data());
@@ -269,7 +276,7 @@ void Session::rebuild() {
     }
     lv_obj_add_flag(canvas_, LV_OBJ_FLAG_HIDDEN);
     items_.clear();
-    footer_ = "Arrows  move     Enter  select     Esc  back";
+    footer_ = "F/X  move     Z  back     C  select";
     auto link = [this](const char* text, Page target) { add(text, [this, target] { show(target); }); };
     switch (page_) {
     case Page::Menu:
@@ -381,15 +388,18 @@ void Session::rebuild() {
             diagnostic_.empty() ? "Press a physical key to inspect its code and translation." : diagnostic_;
         footer_ = "Esc  back";
         break;
-    case Page::Machine:
+    case Page::Machine: {
         title_ = "Machine";
-        for (std::string id : {"48", "128"})
-            add("ZX Spectrum " + id + "K", [this, id] {
+        static const std::pair<const char*, const char*> models[] = {
+            {"48", "48K"}, {"128", "128K"}, {"plus2a", "+2A"}, {"plus3", "+3"}};
+        for (auto model : models)
+            add(std::string("ZX Spectrum ") + model.second, [this, id = model.first] {
                 *core_message = 0;
-                result(core_machine(id.c_str()), nullptr, "ROM unavailable");
+                result(core_machine(id), nullptr, "ROM unavailable");
             });
-        footer_ = "Enter  restart on selected model";
+        footer_ = "C / Enter  restart on selected model";
         break;
+    }
     case Page::Audio:
         title_ = "Audio";
         add(std::string("ALSA output     ") + (settings_.audio ? "On" : "Off"), [this] {
@@ -409,7 +419,7 @@ void Session::rebuild() {
         break;
     case Page::Message:
         title_ = "Fuse ZX Spectrum";
-        footer_ = "Enter / Esc  return";
+        footer_ = "Z / Esc  return";
         break;
     case Page::Game:
         break;
@@ -502,13 +512,13 @@ void Session::key(int physical, int logical, bool down) {
         rebuild();
     }
     else if (down) {
-        if (logical == zx::Left)
+        if (logical == zx::Left || logical == 'z')
             back();
-        else if (logical == zx::Up || logical == zx::Down) {
-            selected_ += logical == zx::Up ? -1 : 1;
+        else if (logical == zx::Up || logical == zx::Down || logical == 'f' || logical == 'x') {
+            selected_ += (logical == zx::Up || logical == 'f') ? -1 : 1;
             renderMenu();
         }
-        else if (logical == zx::Enter || logical == zx::Right) {
+        else if (logical == zx::Enter || logical == zx::Right || logical == 'c') {
             if (!items_.empty()) {
                 auto action = items_[selected_].action;
                 action();
