@@ -2,17 +2,19 @@
 
 Fuse ZX Spectrum runs 48K, 128K, +2A and +3 Spectrum software on the Cardputer Zero’s 320 × 170 LCD. The same LVGL frontend runs inside the official template’s SDL desktop simulator.
 
-![Spectrum colour test running on the emulated Z80](store/screenshots/spectrum.png)
+![Manic Miner running on Cardputer Zero](store/screenshots/manic-miner-game.png)
 
 ## Install on Cardputer Zero
 
 Download the `fuse-cardputer-arm64` artifact from a successful **Build and test** run and extract the Debian package. On the device, from the directory containing the package, run the following command.
 
 ```sh
-sudo apt install --no-install-recommends ./fuse-emulator-cardputer_0.1.1-1_arm64.deb
+sudo apt install --no-install-recommends ./fuse-emulator-cardputer_0.1.2-1_arm64.deb
 ```
 
-Launch **Fuse ZX Spectrum** from APPLaunch. APT resolves libspectrum, ALSA, Fuse shared data and ROMs from the configured repositories. OpenSE BASIC provides a free replacement ROM. Installing Debian’s optional `spectrum-roms` package enables the original 128K editor and improves compatibility with software that calls Sinclair ROM routines. Choose **Machine → ZX Spectrum +2A** or **ZX Spectrum +3** to restart in that model. Both use the same four 16 KiB banks. Install `spectrum-roms` from Debian’s non-free component, or supply your own `plus3-0.rom`, `plus3-1.rom`, `plus3-2.rom` and `plus3-3.rom` in `/usr/share/spectrum-roms/` or a directory selected by `FUSE_ROM_DIR`. [Debian ROM package contents](https://packages.debian.org/trixie/all/spectrum-roms/filelist)
+Launch **Fuse ZX Spectrum** from APPLaunch. APT resolves libspectrum, ALSA, Fuse shared data and ROMs from the configured repositories. The package requires `spectrum-roms` from Debian’s `non-free` component. Enable that component in the device’s Debian APT sources and refresh the package index if APT cannot find it.
+
+On first launch Fuse boots the 48K Spectrum. Choose a model under **Machine** or load media that switches models. Next time you open Fuse, it boots the last machine used. **Load state** restores a saved program. The +2A and +3 both use the four 16 KiB banks supplied by `spectrum-roms`. [Debian ROM package contents](https://packages.debian.org/trixie/all/spectrum-roms/filelist)
 
 Disk formats that switch machines or require a peripheral ROM need the corresponding ROMs.
 
@@ -30,7 +32,7 @@ Short **Esc** opens the menu during play and goes back one level in menus. Hold 
 | Alt + D | Cycle display mode |
 | Alt + Up / Down | Pan by the configured step |
 | Alt + T / C / B | Top, centre or bottom |
-| Print Screen, or F12 on desktop | Save the LCD to Pictures/Screenshots |
+| Fn + J (Print Screen), or F12 on desktop | Save the LCD to Pictures/Screenshots |
 
 **Keyboard & joystick** selects printed keycap legends or the installed device symbol map, switches joystick type or changes the shortcut modifier from Alt to Tab. The diagnostics page displays physical event codes, symbols and releases. Extended-mode punctuation uses its Spectrum keyboard legend and depends on the Spectrum software’s input mode.
 
@@ -38,7 +40,7 @@ Pixel accurate shows the central 170 lines at 1:1, with an initial offset of 11.
 
 ## Build and test on x86-64 Linux
 
-The desktop build uses GCC or Clang with C++17 support, CMake 3.31+, Ninja, GNU Make, pkg-config, Perl, Python 3, patch, flex and bison. Debian development dependencies include `libsdl2-dev libpng-dev libjpeg-dev libfreetype-dev libfmt-dev zlib1g-dev libspectrum-dev libglib2.0-dev libasound2-dev`. Provide `opense-basic` or `spectrum-roms` for runtime tests.
+The desktop build uses GCC or Clang with C++17 support, CMake 3.31+, Ninja, GNU Make, pkg-config, Perl, Python 3, patch, flex and bison. Debian development dependencies include `libsdl2-dev libpng-dev libjpeg-dev libfreetype-dev libfmt-dev zlib1g-dev libspectrum-dev libglib2.0-dev libasound2-dev`. Provide `spectrum-roms` for runtime tests.
 
 ```sh
 cmake --preset linux-x86-64
@@ -47,7 +49,7 @@ ctest --test-dir build/linux-x86-64 -C Debug --output-on-failure
 build/linux-x86-64/Debug/fuse-cardputer build/linux-x86-64/spectrum-test-card.sna
 ```
 
-The test-card generator produces an original machine-code program with empty screen RAM. It executes LDIR to paint the test patterns, then reads the Spectrum keyboard port. The simulator test checks the resulting pixels, FLASH, matrix releases on entering menus and losing focus, snapshot restoration, model selection, menu arrow shortcuts and missing-ROM handling, persisted viewport settings and long-Esc shutdown. To regenerate the four listing screenshots, run `SDL_VIDEODRIVER=dummy build/linux-x86-64/Debug/simulator_test build/linux-x86-64/spectrum-test-card.sna store/screenshots`.
+The test-card generator produces an original machine-code program with empty screen RAM. It executes LDIR to paint the test patterns, then reads the Spectrum keyboard port. The simulator test checks the resulting pixels, FLASH, matrix releases on entering menus and losing focus, snapshot restoration, model selection, menu arrow shortcuts and missing-ROM handling, persisted viewport settings and long-Esc shutdown. To regenerate the two simulator menu screenshots in the listing, run `SDL_VIDEODRIVER=dummy build/linux-x86-64/Debug/simulator_test build/linux-x86-64/spectrum-test-card.sna store/screenshots`.
 
 ## Core and CI
 

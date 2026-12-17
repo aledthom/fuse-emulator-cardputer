@@ -73,6 +73,9 @@ int core_machine(const char* id) {
     machine_select(previous);
     return 1;
 }
+const char* core_machine_id(void) {
+    return machine_current->id;
+}
 const char* core_machine_name(void) {
     switch (machine_current->machine) {
     case LIBSPECTRUM_MACHINE_48: return "48K";

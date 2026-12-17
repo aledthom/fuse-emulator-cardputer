@@ -13,6 +13,7 @@ enum class Mode { Pixel, Squished, Zoomed };
 enum Key { Enter = 256, Caps, Symbol, Left, Right, Up, Down, Erase, Escape, Alt, Tab, Capture, Lost };
 constexpr int joyBase = 512;
 struct Settings {
+    std::string machine = "48";
     Mode mode = Mode::Pixel;
     int pixelPan = 11, zoomPan = 35, step = 4, joystick = 0;
     bool audio = true, tabShortcuts = false, printedSymbols = true;

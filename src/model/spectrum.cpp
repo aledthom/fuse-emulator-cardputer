@@ -35,6 +35,12 @@ void Settings::load(const std::filesystem::path& file) {
         std::string name, path;
         int n;
         row >> name;
+        if (name == "machine") {
+            std::string id;
+            if (row >> id)
+                machine = id;
+            continue;
+        }
         if (name == "recent" && recent.size() < 8 && row >> std::quoted(path))
             recent.push_back(path);
         if (!(row >> n))
@@ -64,7 +70,8 @@ bool Settings::save(const std::filesystem::path& file) const {
         return false;
     auto tmp = file.string() + "." + std::to_string(getpid()) + ".tmp";
     std::ofstream out(tmp);
-    out << "mode " << int(mode) << "\npixel " << pixelPan << "\nzoom " << zoomPan << "\nstep " << step
+    out << "machine " << machine << "\nmode " << int(mode) << "\npixel " << pixelPan
+        << "\nzoom " << zoomPan << "\nstep " << step
         << "\njoystick " << joystick << "\naudio " << audio << "\nkeymap " << !printedSymbols << "\ntab "
         << tabShortcuts << '\n';
     for (const auto& path : recent)

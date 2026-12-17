@@ -10,6 +10,8 @@
 #include <cstdlib>
 #include <filesystem>
 #include <fstream>
+#include <spawn.h>
+#include <sys/wait.h>
 #include <unistd.h>
 
 // Read Fuse's active-low Spectrum keyboard matrix.
@@ -18,6 +20,20 @@ extern "C" uint8_t keyboard_read(uint8_t row);
 namespace fs = std::filesystem;
 int main(int argc, char** argv) {
     assert(argc >= 2);
+    if (argc == 4 && std::string(argv[1]) == "--boot") {
+        logger::Logger::init();
+        lv_init();
+        {
+            app::AssetManager assets;
+            app::DesktopSimulatorFrame desktop(assets, [](int, int, bool) {});
+            assert(desktop.display());
+            app::Session session(argv[2]);
+            assert(session.start(nullptr));
+            assert(std::string(core_machine_id()) == argv[3]);
+        }
+        lv_deinit();
+        return 0;
+    }
     auto temp = fs::temp_directory_path() / ("fuse-simulator-" + std::to_string(getpid()));
     fs::create_directories(temp);
     const fs::path preferences = temp / "settings";
@@ -38,13 +54,7 @@ int main(int argc, char** argv) {
 
     for (int i = 0; i < 4; ++i) {
         auto name = "plus3-" + std::to_string(i) + ".rom";
-        if (fs::exists(installed / name))
-            fs::copy_file(installed / name, roms / name);
-        else {
-            // CI has OpenSE only. DI; HALT is a stand-alone Z80 test ROM.
-            std::ofstream bank(roms / name, std::ios::binary);
-            bank.put(char(0xf3)).put(char(0x76)).seekp(16383).put(0);
-        }
+        fs::copy_file(installed / name, roms / name);
     }
     assert(setenv("FUSE_ROM_DIR", roms.c_str(), 1) == 0);
     std::ofstream(preferences) << "audio 0\n";
@@ -58,6 +68,14 @@ int main(int argc, char** argv) {
         app::Session session(preferences);
         active = &session;
         assert(session.start((media / "card.sna").c_str()));
+        auto verifyRelaunch = [&](const char* expected) {
+            std::string option = "--boot", file = preferences.string(), machine = expected;
+            char* args[] = {argv[0], option.data(), file.data(), machine.data(), nullptr};
+            pid_t child;
+            assert(posix_spawn(&child, argv[0], nullptr, nullptr, args, environ) == 0);
+            int status;
+            assert(waitpid(child, &status, 0) == child && WIFEXITED(status) && WEXITSTATUS(status) == 0);
+        };
         auto frame = [&] {
             assert(desktop.process_events());
             assert(session.tick());
@@ -101,7 +119,6 @@ int main(int argc, char** argv) {
             inverted |= flash != core_pixels[168][240];
         }
         assert(inverted);
-        capture("spectrum");
         struct MatrixKey {
             SDL_Keycode key;
             uint8_t row, bit;
@@ -142,7 +159,6 @@ int main(int argc, char** argv) {
         tap(SDLK_ESCAPE);
         move(6);
         tap(SDLK_RETURN);
-        capture("display");
         tap(SDLK_RETURN);
         tap(SDLK_RETURN); // Switch to zoomed without resetting.
         tap(SDLK_ESCAPE);
@@ -167,12 +183,14 @@ int main(int argc, char** argv) {
         move(1);
         tap(SDLK_RETURN); // Start 128K.
         assert(std::string(core_machine_name()).find("128") != std::string::npos);
+        verifyRelaunch("128");
         tap(SDLK_ESCAPE);
         move(2);
         tap(SDLK_RETURN);
         tap(SDLK_RETURN);
         frames(5);
         assert(std::string(core_machine_name()) == "48K");
+        verifyRelaunch("48");  // Loading the recent snapshot switched models.
         auto machineMenu = [&] {
             tap(SDLK_ESCAPE);
             for (int i = 0; i < 9; ++i)
@@ -207,6 +225,7 @@ int main(int argc, char** argv) {
         tap(SDLK_c);
         frames(5);
         assert(std::string(core_machine_name()) == "+2A");
+        verifyRelaunch("plus2a");
         auto snapshot = temp / "plus2a.szx";
         assert(core_save(snapshot.c_str()) == 0);
         machineMenu();
@@ -214,7 +233,9 @@ int main(int argc, char** argv) {
         tap(SDLK_c);
         frames(5);
         assert(std::string(core_machine_name()) == "+3");
+        verifyRelaunch("plus3");
         fs::rename(bank, roms / "saved.rom");
+        verifyRelaunch("48");  // Saved +3 is unavailable, recover to 48K.
         assert(core_load(snapshot.c_str()) != 0);
         assert(std::string(core_machine_name()) == "+3");
         fs::rename(roms / "saved.rom", bank);

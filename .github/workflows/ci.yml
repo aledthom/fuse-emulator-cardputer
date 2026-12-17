@@ -18,7 +18,7 @@ jobs:
       - name: Install desktop build dependencies
         run: |
           sh packaging/ci-deps.sh
-          apt-get install -y --no-install-recommends libsdl2-dev opense-basic
+          apt-get install -y --no-install-recommends libsdl2-dev spectrum-roms
       - run: cmake --preset linux-x86-64
       - run: cmake --build --preset linux-x86-64-dbg --parallel 3
       - run: ctest --test-dir build/linux-x86-64 -C Debug --output-on-failure
@@ -48,6 +48,9 @@ jobs:
           cat /tmp/package-contents
           grep -Eq '^drwxr-xr-x.* \./$' /tmp/package-contents
           apt-get install -y --no-install-recommends "./$deb"
+          for bank in 0 1 2 3; do
+            test "$(stat -c %s /usr/share/spectrum-roms/plus3-$bank.rom)" -eq 16384
+          done
           readelf -h /usr/bin/fuse-cardputer | grep AArch64
           ldd /usr/bin/fuse-cardputer > /tmp/linked-libraries
           cat /tmp/linked-libraries

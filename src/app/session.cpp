@@ -133,18 +133,27 @@ bool Session::start(const char* media) {
     if (core_start(static_cast<int>(args.size()), argv.data()))
         return false;
     started_ = true;
-    core_set_joystick(settings_.joystick);
     auto* screen = lv_screen_active();
     lv_obj_remove_style_all(screen);
     lv_obj_remove_flag(screen, LV_OBJ_FLAG_SCROLLABLE);
     canvas_ = lv_canvas_create(screen);
     lv_canvas_set_buffer(canvas_, framebuffer_.data(), 320, 170, LV_COLOR_FORMAT_XRGB8888);
     viewport_.configure(settings_);
+    // Start from a working 48K machine so a stale preference or missing ROM
+    // can be reported in the UI without preventing startup.
+    if (settings_.machine != core_machine_id() && core_machine(settings_.machine.c_str())) {
+        std::string error = *core_message ? core_message : "Machine unavailable";
+        persist();
+        if (!media)
+            message("Started in 48K. " + error);
+    }
+    core_set_joystick(settings_.joystick);
     if (media)
         load(fs::absolute(media), true);
     return true;
 }
 void Session::persist() {
+    settings_.machine = core_machine_id();
     if (!settings_.save(preferences_))
         message("Could not write preferences to " + preferences_.string());
 }
@@ -395,7 +404,10 @@ void Session::rebuild() {
         for (auto model : models)
             add(std::string("ZX Spectrum ") + model.second, [this, id = model.first] {
                 *core_message = 0;
-                result(core_machine(id), nullptr, "ROM unavailable");
+                int status = core_machine(id);
+                result(status, nullptr, "ROM unavailable");
+                if (!status)
+                    persist();
             });
         footer_ = "C / Enter  restart on selected model";
         break;
@@ -530,6 +542,9 @@ void Session::key(int physical, int logical, bool down) {
 }
 void Session::frame() {
     core_frame();
+    // RZX playback can load a new machine between user-initiated file loads.
+    if (settings_.machine != core_machine_id())
+        persist();
     for (auto id : releaseAfterFrame_)
         keyboard_.event(id, 0, false, settings_.joystick);
     releaseAfterFrame_.clear();

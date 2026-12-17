@@ -15,6 +15,7 @@ int core_load(const char* path);
 int core_save(const char* path);
 int core_check_roms(const char* id);
 int core_machine(const char* id);
+const char* core_machine_id(void);
 const char* core_machine_name(void);
 int core_reset(void);
 int core_tape_toggle(void);
